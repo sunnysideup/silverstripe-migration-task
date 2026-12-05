@@ -8,13 +8,9 @@
 [![Monthly Downloads](https://poser.pugx.org/sunnysideup/migration-task/d/monthly)](https://packagist.org/packages/sunnysideup/migration-task)
 
 
-## Documentation
+## TL;DR
 
-
-
- * [Developer Docs](docs/en/INDEX.md)
- * [User Guide](docs/en/userguide.md)
- * [API Docs](http://docs.ssmods.com/sunnysideup/migration-task/classes.xhtml)
+To be completed
 
 
 ## Requirements
