@@ -19,7 +19,6 @@ class RepublishPublishedPages extends PublishAllPages
     protected function execute(InputInterface $input, PolyOutput $output): int
     {
         $this->setOnlyPublishedPages(true);
-        parent::run($request);
-        return Command::SUCCESS;
+        return parent::execute($input, $output);
     }
 }
