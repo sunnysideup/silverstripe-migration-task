@@ -32,7 +32,7 @@ class ImportSql extends BuildTask
         // 'my-sql-file-goes-here.sql',
     ];
 
-    public function isEnabled()
+    public function isEnabled(): bool
     {
         return Director::isDev();
     }

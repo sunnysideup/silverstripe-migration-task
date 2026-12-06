@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace Sunnysideup\MigrateData\Api;
+
 class ImageFixer
 {
     public function makeImageProper($matches, ?string $prefix = '')
