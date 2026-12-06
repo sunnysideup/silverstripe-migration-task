@@ -52,12 +52,12 @@ class PublishAllPages extends BuildTask
         Environment::increaseTimeLimitTo();
         Environment::increaseMemoryLimitTo();
         Config::modify()->set(DataObject::class, 'validation_enabled', false);
-        if ($request->requestVar('confirm') || Director::is_cli() || $this->allowed) {
+        $request = Controller::has_curr() ? Controller::curr()->getRequest() : null;
+        if (Director::is_cli() || ($request && $request->requestVar('confirm')) || $this->allowed) {
             // Protect against CSRF on destructive action
-            if (Director::is_cli() || SecurityToken::inst()->checkRequest($request)) {
+            if (Director::is_cli() || ($request && SecurityToken::inst()->checkRequest($request))) {
                 $start = 0;
                 $pages = SiteTree::get()->limit($this->step, $start);
-                FlushNowImplementor:
                 FlushNowImplementor::do_flush('<ol>');
                 $count = 0;
                 while ($pages->exists()) {
@@ -84,7 +84,7 @@ class PublishAllPages extends BuildTask
             } else {
                 Controller::curr()->httpError(400);
 
-                return;
+                return Command::FAILURE;
             }
         } else {
             $response = '';

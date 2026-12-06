@@ -70,7 +70,7 @@ class DeleteAllObsoleteFieldsAndTables extends BuildTask
         if (empty($_REQUEST['flush'])) {
             FlushNowImplementor::do_flush('ERROR: Please run flush=1 to ensure manifest is up to date');
 
-            return;
+            return Command::FAILURE;
         }
 
         foreach ($this->config()->deleted_tables as $tableName) {
@@ -80,12 +80,12 @@ class DeleteAllObsoleteFieldsAndTables extends BuildTask
                 continue;
             }
 
-            $this->execute(sprintf('DROP TABLE "%s"', $tableName));
+            $this->executeSql(sprintf('DROP TABLE "%s"', $tableName));
         }
 
         $obsoleteTables = $this->getTables(true);
         foreach ($obsoleteTables as $tableName) {
-            $this->execute(sprintf('DROP TABLE "%s"', $tableName));
+            $this->executeSql(sprintf('DROP TABLE "%s"', $tableName));
         }
 
         foreach ($this->getTables() as $tableName) {
@@ -101,7 +101,7 @@ class DeleteAllObsoleteFieldsAndTables extends BuildTask
         FlushNowImplementor::do_flush($message);
     }
 
-    protected function execute($sql, PolyOutput $output)
+    protected function executeSql(string $sql): bool
     {
         if (empty($_REQUEST['forreal'])) {
             FlushNowImplementor::do_flush(sprintf('DRY RUN: Not running query: %s', $sql));
@@ -112,7 +112,7 @@ class DeleteAllObsoleteFieldsAndTables extends BuildTask
         DB::query($sql);
         FlushNowImplementor::do_flush(sprintf('INFO: Successfully executed SQL: %s', $sql));
 
-        return Command::SUCCESS;
+        return true;
     }
 
     protected function getTables(?bool $obsoleteOnly = false)
@@ -146,13 +146,13 @@ class DeleteAllObsoleteFieldsAndTables extends BuildTask
         // search through indexes, remove indexes marked for deletion
         foreach (DB::query(sprintf('SHOW INDEXES FROM "%s"', $tableName)) as $index) {
             if (in_array($index['Key_name'], $this->config()->deleted_indexes, true)) {
-                $this->execute(sprintf('DROP INDEX "%s" ON "%s"', $index['Key_name'], $tableName));
+                $this->executeSql(sprintf('DROP INDEX "%s" ON "%s"', $index['Key_name'], $tableName));
             }
         }
 
         // remove obsolete prefixed columns
         foreach (DB::query(sprintf('SHOW COLUMNS FROM "%s" WHERE "Field" LIKE \'_obsolete%%\'', $tableName)) as $column) {
-            $this->execute(sprintf('ALTER TABLE "%s" DROP COLUMN "%s"', $tableName, $column['Field']));
+            $this->executeSql(sprintf('ALTER TABLE "%s" DROP COLUMN "%s"', $tableName, $column['Field']));
         }
 
         // remove columns marked for deletion
@@ -164,7 +164,7 @@ class DeleteAllObsoleteFieldsAndTables extends BuildTask
 
             foreach ($columnNameArr as $columnName) {
                 foreach (DB::query(sprintf('SHOW COLUMNS FROM "%s" WHERE "Field" = \'%s\'', $tableName, $columnName)) as $column) {
-                    $this->execute(sprintf('ALTER TABLE "%s" DROP COLUMN "%s"', $tableName, $column['Field']));
+                    $this->executeSql(sprintf('ALTER TABLE "%s" DROP COLUMN "%s"', $tableName, $column['Field']));
                 }
             }
         }
