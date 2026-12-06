@@ -4,7 +4,6 @@ namespace Sunnysideup\MigrateData\Tasks;
 
 use Symfony\Component\Console\Input\InputInterface;
 use SilverStripe\PolyExecution\PolyOutput;
-use Symfony\Component\Console\Command\Command;
 
 /**
  * This code is stolen from somewhere, but unfortunately I am not sure exactly where.
@@ -19,7 +18,6 @@ class RepublishPublishedPages extends PublishAllPages
     protected function execute(InputInterface $input, PolyOutput $output): int
     {
         $this->setOnlyPublishedPages(true);
-        parent::run($request);
-        return Command::SUCCESS;
+        return parent::execute($input, $output);
     }
 }
