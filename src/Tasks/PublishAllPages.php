@@ -52,7 +52,7 @@ class PublishAllPages extends BuildTask
         Environment::increaseTimeLimitTo();
         Environment::increaseMemoryLimitTo();
         Config::modify()->set(DataObject::class, 'validation_enabled', false);
-        $request = Controller::has_curr() ? Controller::curr()->getRequest() : null;
+        $request = Controller::curr()?->getRequest();
         if (Director::is_cli() || ($request && $request->requestVar('confirm')) || $this->allowed) {
             // Protect against CSRF on destructive action
             if (Director::is_cli() || ($request && SecurityToken::inst()->checkRequest($request))) {
